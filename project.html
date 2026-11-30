@@ -5,30 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Project</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="favicon.png">
 </head>
 <body>
   <a class="back" href="index.html">&larr; Back</a>
   <aside class="info" id="info"></aside>
   <main class="photos" id="photos"></main>
   <div id="zoom"><img alt=""></div>
+  <div id="tools">
+    <p>Drag each thumbnail onto the map. Then copy this into <b>pins.txt</b> in the project's photo folder and publish.</p>
+    <textarea id="out" readonly></textarea>
+    <button id="copy">Copy</button>
+  </div>
 
   <script src="projects.js"></script>
   <script>
-    const slug = new URLSearchParams(location.search).get("p");
-    const p = PROJECTS.find(x => x.slug === slug);
+    const params = new URLSearchParams(location.search);
+    const p = PROJECTS.find(x => x.slug === params.get("p"));
+    const place = params.has("place") && p && p.map;  // add &place to the address to position pins
     if (p) {
+      const base = `photos/${p.slug}`;
       document.title = p.title;
       document.getElementById("info").innerHTML =
         `<h1>${p.title}</h1><div class="meta">${[p.date, p.types.join(", ")].filter(Boolean).join(" / ")}</div>
          ${p.lat === null ? "" : `<div class="meta"><a target="_blank" href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}&zoom=11">${p.lat}, ${p.lng}</a></div>`}
          <p>${p.description}</p>`;
+
       const embeds = p.embeds.map(u => `<iframe src="${u}" allowfullscreen></iframe>`);
-      const media = p.photos.map(ph => ph.video
-        ? `<video controls preload="metadata" ${ph.img ? `poster="photos/${p.slug}/web/${ph.img}"` : ""} src="photos/${p.slug}/full/${ph.full}"></video>`
-        : `<img loading="lazy" src="photos/${p.slug}/web/${ph.img}" data-full="photos/${p.slug}/full/${ph.full}" alt="">`);
-      document.getElementById("photos").innerHTML = [...embeds, ...media].join("");
+      const isPin = ph => p.map && !ph.video && (place || ph.pin);  // pinned photos live on the map
+      const pin = (ph, i) => {
+        const [x, y] = ph.pin || [4 + (i % 14) * 6, 4 + Math.floor(i / 14) * 8];  // unplaced pins start in a row at the top
+        return `<img class="pin" draggable="false" style="left:${x}%;top:${y}%" src="${base}/thumb/${ph.img}"
+                data-name="${ph.full}" ${place ? "" : `data-full="${base}/full/${ph.full}"`} alt="">`;
+      };
+      const map = p.map ? `<div class="map" id="map"><img src="${base}/full/${p.map}" alt="">${p.photos.filter(isPin).map(pin).join("")}</div>` : "";
+      const media = p.photos.filter(ph => !isPin(ph)).map(ph => ph.video
+        ? `<video controls preload="metadata" ${ph.img ? `poster="${base}/web/${ph.img}"` : ""} src="${base}/full/${ph.full}"></video>`
+        : `<img loading="lazy" src="${base}/web/${ph.img}" data-full="${base}/full/${ph.full}" alt="">`);
+      document.getElementById("photos").innerHTML = [...embeds, map, ...media].join("");
     }
+
     // click a photo to load the full-res original; click again to close
     const zoom = document.getElementById("zoom");
     document.getElementById("photos").addEventListener("click", e => {
@@ -38,6 +53,32 @@
     });
     zoom.addEventListener("click", () => zoom.style.display = "none");
     addEventListener("keydown", e => { if (e.key === "Escape") zoom.style.display = "none"; });
+
+    // placement mode: drag the pins, copy the positions
+    if (place) {
+      document.body.classList.add("place");
+      const mapEl = document.getElementById("map"), out = document.getElementById("out");
+      const update = () => out.value = [...mapEl.querySelectorAll(".pin")]
+        .map(i => `${i.dataset.name}: ${parseFloat(i.style.left)}, ${parseFloat(i.style.top)}`).join("\n");
+      let drag = null;
+      mapEl.addEventListener("pointerdown", e => {
+        if (!e.target.classList.contains("pin")) return;
+        drag = e.target;
+        drag.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      mapEl.addEventListener("pointermove", e => {
+        if (!drag) return;
+        const r = mapEl.getBoundingClientRect();
+        drag.style.left = ((e.clientX - r.left) / r.width * 100).toFixed(2) + "%";
+        drag.style.top = ((e.clientY - r.top) / r.height * 100).toFixed(2) + "%";
+        update();
+      });
+      mapEl.addEventListener("pointerup", () => drag = null);
+      document.getElementById("copy").onclick = () => navigator.clipboard.writeText(out.value);
+      document.getElementById("tools").style.display = "block";
+      update();
+    }
   </script>
 </body>
 </html>

@@ -7,6 +7,7 @@ const PROJECTS = [
    "video"
   ],
   "cover": "thumbnail.jpg",
+  "map": "",
   "lat": null,
   "lng": null,
   "description": "A quick recreation of a video I saw on Instagram with this fun song from a Bollywood (??) movie. Edited in Capcut with my own phone videos.",
@@ -27,6 +28,7 @@ const PROJECTS = [
    "video"
   ],
   "cover": "thumbnail.jpg",
+  "map": "",
   "lat": null,
   "lng": null,
   "description": "Some videos taken on Catalina Island during a Trans-Catalina Trail backpacking trip with my sister. The videos convey the feeling of a tired Saturday on Catalina Island, a feeling my sister and I jokingly refer to as 'Heat Exhaustion.' \n\nThis feeling of apathy and dizzy peace is something I found on the island and think of often now that I don't know when I'll be there again.",
@@ -60,6 +62,52 @@ const PROJECTS = [
   ]
  },
  {
+  "slug": "bloks",
+  "title": "Bloks",
+  "date": "2026-06-13",
+  "types": [
+   "photo"
+  ],
+  "cover": "DP2M0823-2.jpg",
+  "map": "",
+  "lat": null,
+  "lng": null,
+  "description": "Animations and photos from Yugoslavian housing projects in New Belgrade. Edited using Photoshop, After Effects, and Affinity.\u00a0\n\nI visited Serbia this summer and I still think about the Bloks 6 months later. There's something asynchronous about a utopian planned community done in a brutalist style. In a rainy, cold, concrete place, I somehow felt comforted. Everyone I met in the Bloks looked happy.\u00a0\n\nNo AI was used in the creation of this project.",
+  "embeds": [],
+  "photos": [
+   {
+    "img": "",
+    "full": "Billboard.mp4",
+    "video": true
+   },
+   {
+    "img": "DP2M0823-2.jpg",
+    "full": "DP2M0823-2.jpg",
+    "video": false
+   },
+   {
+    "img": "DP2M0834-2.jpg",
+    "full": "DP2M0834-2.jpg",
+    "video": false
+   },
+   {
+    "img": "New-Belgrade-01.jpg",
+    "full": "New-Belgrade-01.jpg",
+    "video": false
+   },
+   {
+    "img": "",
+    "full": "nightfall2.mp4",
+    "video": true
+   },
+   {
+    "img": "",
+    "full": "Vertical.mp4",
+    "video": true
+   }
+  ]
+ },
+ {
   "slug": "following-west",
   "title": "Following West",
   "date": "2026-06-10",
@@ -67,6 +115,7 @@ const PROJECTS = [
    "photo"
   ],
   "cover": "DP2M0522.jpg",
+  "map": "",
   "lat": null,
   "lng": null,
   "description": "A collection of photographs from the Balkans.\n\nInspired by Rebecca West's book *Black Lamb, Grey Falcon* which I was reading during this trip. Over two months, I saw Hungary, Croatia, Montenegro, Albania, Serbia, Greece, Macedonia, Bulgaria, and Turkey. It is my hope that these photos show the vast variety of life and culture across the Balkans that captured the interest of Rebecca West and myself, in turn.",
@@ -162,6 +211,7 @@ const PROJECTS = [
    "photo"
   ],
   "cover": "yosemite1.jpg",
+  "map": "",
   "lat": null,
   "lng": null,
   "description": "A sunset progression of the Yosemite Valley taken during my Spring Break camping trip.\n\nPhotos taken on the same day between 4 and 7pm. Shot on Sigma DP2S.",
@@ -192,6 +242,7 @@ const PROJECTS = [
    "photo"
   ],
   "cover": "bigsur1.jpg",
+  "map": "",
   "lat": null,
   "lng": null,
   "description": "A collection of photographs from a road trip through Big Sur, overlaid with quotes from the epic poem _Sea_ by Jack Kerouac. One of my favorite projects so far and something that holds a deep nostalgia for me. \n\nI will always remember this as my first real road trip and my last real spring break.",
@@ -242,6 +293,7 @@ const PROJECTS = [
    "photo"
   ],
   "cover": "hc1.jpg",
+  "map": "",
   "lat": null,
   "lng": null,
   "description": "A collection of photographs of surviving motels and signage along the Historic Miracle Mile in Tucson, Arizona. Documented following the demolition of three historic motels by Pima County Community College in the Summer of 2025. \n\n35mm film developed and scanned at the University of Arizona. Originally a project for ART 246 Darkroom Photography.",

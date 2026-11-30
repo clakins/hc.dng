@@ -99,11 +99,28 @@ for note in sorted(NOTES_DIR.glob("*.md")):
                 print(f"  ! {f.name} is over 90MB - GitHub rejects files over 100MB")
         photos.append({"img": jpg if source.exists() else "", "full": f.name, "video": is_video})
 
+    pins = {}  # pins.txt in the photo folder: one "filename: x, y" line per pinned photo (percent of the map)
+    if (src / "pins.txt").exists():
+        for line in (src / "pins.txt").read_text(encoding="utf-8").splitlines():
+            try:
+                name, xy = line.rsplit(":", 1)
+                pins[name.strip()] = [float(v) for v in xy.split(",")]
+            except ValueError:
+                pass
+    for p in photos:
+        if p["full"] in pins:
+            p["pin"] = pins[p["full"]]
+
     types = [t.strip().lower() for t in meta.get("type", "").split(",") if t.strip()]
     thumb = meta.get("thumbnail", "")  # optional: filename of the homepage thumbnail
     if "video" in types and not thumb:  # video projects: a photo named thumbnail.jpg (etc.) is picked up automatically
         thumb = next((p["full"] for p in photos if Path(p["full"]).stem.lower() == "thumbnail"), "")
     cover = next((p for p in photos if p["full"] == thumb and p["img"]), None) or next((p for p in photos if p["img"]), None)
+    map_item = next((p for p in photos if p["full"] == meta.get("map", "")), None)
+    if map_item:  # picture-map project: the map image is shown as the map, and is the homepage cover by default
+        photos.remove(map_item)
+        if not thumb:
+            cover = map_item
     if "video" in types and cover and not cover["video"] and cover["full"] == thumb:
         photos.remove(cover)  # video projects: the thumbnail photo is only used on the homepage, not the project page
     else:
@@ -120,6 +137,7 @@ for note in sorted(NOTES_DIR.glob("*.md")):
         "date": meta.get("date", ""),
         "types": types,
         "cover": cover["img"] if cover else "",
+        "map": map_item["full"] if map_item else "",
         "lat": lat,
         "lng": lng,
         "description": body,
