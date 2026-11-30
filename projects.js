@@ -66,7 +66,7 @@ const PROJECTS = [
   "title": "Bloks",
   "date": "2026-06-13",
   "types": [
-   "photo"
+   "mapping"
   ],
   "cover": "DP2M0823-2.jpg",
   "map": "",
