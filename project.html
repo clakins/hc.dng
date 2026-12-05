@@ -10,7 +10,7 @@
   <a class="back" href="index.html">&larr; Back</a>
   <aside class="info" id="info"></aside>
   <main class="photos" id="photos"></main>
-  <div id="zoom"><img alt=""></div>
+  <div id="zoom"><img alt=""><video controls></video></div>
   <div id="tools">
     <p>Edit mode: drag the thumbnails, then copy this into <b>pins.txt</b> in the project's photo folder and publish. Press E to exit.</p>
     <textarea id="out" readonly></textarea>
@@ -30,11 +30,11 @@
          <p>${p.description}</p>`;
 
       const embeds = p.embeds.map(u => `<iframe src="${u}" allowfullscreen></iframe>`);
-      const isPin = ph => p.map && !ph.video;  // map projects: every photo is a thumbnail on the map
+      const isPin = ph => p.map && (!ph.video || ph.img);  // map projects: every photo (and video with a thumbnail) is a pin
       const pin = (ph, i) => {
         const [x, y] = ph.pin || [4 + (i % 14) * 6, 4 + Math.floor(i / 14) * 8];  // unplaced ones start in a row at the top
         return `<img class="pin" draggable="false" style="left:${x}%;top:${y}%" src="${base}/thumb/${ph.img}"
-                data-name="${ph.full}" data-full="${base}/full/${ph.full}" alt="">`;
+                data-name="${ph.full}" data-${ph.video ? "video" : "full"}="${base}/full/${ph.full}" alt="">`;
       };
       const map = p.map ? `<div class="map" id="map"><img src="${base}/full/${p.map}" alt="">${p.photos.filter(isPin).map(pin).join("")}</div>` : "";
       const media = p.photos.filter(ph => !isPin(ph)).map(ph => ph.video
@@ -43,16 +43,30 @@
       document.getElementById("photos").innerHTML = [...embeds, map, ...media].join("");
     }
 
-    // click a photo to load the full-res original; click again to close
+    // click a photo to load the full-res original, or a video pin to play it; click outside the video to close
     const zoom = document.getElementById("zoom");
+    const zoomImg = zoom.querySelector("img"), zoomVideo = zoom.querySelector("video");
     const editing = () => document.body.classList.contains("place");
+    const close = () => {
+      zoom.style.display = "none";
+      zoomVideo.pause();
+      zoomVideo.removeAttribute("src");
+    };
     document.getElementById("photos").addEventListener("click", e => {
-      if (!e.target.dataset.full || editing()) return;
-      zoom.querySelector("img").src = e.target.dataset.full;
+      const t = e.target;
+      if (editing() || !(t.dataset.full || t.dataset.video)) return;
+      zoomImg.style.display = t.dataset.video ? "none" : "block";
+      zoomVideo.style.display = t.dataset.video ? "block" : "none";
+      if (t.dataset.video) {
+        zoomVideo.src = t.dataset.video;
+        zoomVideo.play().catch(() => {});
+      } else {
+        zoomImg.src = t.dataset.full;
+      }
       zoom.style.display = "block";
     });
-    zoom.addEventListener("click", () => zoom.style.display = "none");
-    addEventListener("keydown", e => { if (e.key === "Escape") zoom.style.display = "none"; });
+    zoom.addEventListener("click", e => { if (e.target !== zoomVideo) close(); });
+    addEventListener("keydown", e => { if (e.key === "Escape") close(); });
 
     // map pages: press E (or add ?edit to the address) to drag thumbnails around, then copy the positions
     const mapEl = document.getElementById("map");

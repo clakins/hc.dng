@@ -40,6 +40,7 @@ nav a.on { color: #111; }
 /* click-to-zoom full-res */
 #zoom { display: none; position: fixed; inset: 0; background: #fff; cursor: zoom-out; z-index: 3; }
 #zoom img { width: 100%; height: 100%; object-fit: contain; }
+#zoom video { display: none; height: 100%; object-fit: contain; background: #000; }
 
 @media (max-width: 800px) {
   .back, .info { position: static; width: auto; max-height: none; }

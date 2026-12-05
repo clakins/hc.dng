@@ -96,7 +96,10 @@ for note in sorted(NOTES_DIR.glob("*.md")):
         continue  # hidden: `publish: false` or `draft: true`
     slug = slugify(note.stem)
     src = PHOTOS_DIR / meta.get("folder", note.stem)
-    files = sorted(p for p in src.iterdir() if p.suffix.lower() in PHOTO_EXTS | VIDEO_EXTS) if src.is_dir() else []
+    all_files = sorted(p for p in src.iterdir() if p.suffix.lower() in PHOTO_EXTS | VIDEO_EXTS) if src.is_dir() else []
+    video_stems = {f.stem for f in all_files if f.suffix.lower() in VIDEO_EXTS}
+    # a photo named like a video (clip.jpg next to clip.mp4) is that video's thumbnail, not a separate photo
+    files = [f for f in all_files if f.suffix.lower() in VIDEO_EXTS or f.stem not in video_stems]
     if not src.is_dir():
         print(f"  ! folder not found for '{note.stem}': {src}")
     elif not files:
@@ -107,9 +110,12 @@ for note in sorted(NOTES_DIR.glob("*.md")):
         jpg = f.stem + ".jpg"
         out = SITE_DIR / "photos" / slug
         is_video = f.suffix.lower() in VIDEO_EXTS
-        if is_video:
-            grab_frame(f, out / "web" / jpg)           # poster frame (needs ffmpeg)
-        source = out / "web" / jpg if is_video else f
+        source = f
+        if is_video:  # thumbnail: a same-named photo if there is one, otherwise a frame grabbed with ffmpeg
+            sibling = next((q for q in all_files if q.stem == f.stem and q.suffix.lower() in PHOTO_EXTS), None)
+            if not sibling:
+                grab_frame(f, out / "web" / jpg)
+            source = sibling or out / "web" / jpg
         if source.exists():
             resize(source, out / "web" / jpg, 2000)    # shown on the project page
             resize(source, out / "thumb" / jpg, 600)   # shown on the homepage
