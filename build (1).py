@@ -144,6 +144,8 @@ for note in sorted(NOTES_DIR.glob("*.md")):
         print(f"  ! map '{meta['map']}' not found in {src}")
     elif map_item:
         print(f"  map image: {map_item['full']}")
+    elif "mapping" in types:
+        print(f"  ! '{note.stem}' is type mapping but no map image was found (set `map:` or name the file map.jpg)")
     if map_item:  # picture-map project: the map image is shown as the map, and is the homepage cover by default
         photos.remove(map_item)
         if not thumb:

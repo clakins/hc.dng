@@ -56,6 +56,11 @@
 
     // map pages: press E (or add ?edit to the address) to drag thumbnails around, then copy the positions
     const mapEl = document.getElementById("map");
+    if (!mapEl) addEventListener("keydown", e => {  // explain why E does nothing on a map project with no map
+      if (e.key.toLowerCase() !== "e" || !p || !(p.types.includes("mapping") || params.has("edit")) || document.getElementById("nomap")) return;
+      document.getElementById("info").insertAdjacentHTML("beforeend",
+        `<p id="nomap"><b>No map image found for this project.</b> Put the map in the project's photo folder, set the note's map property to its filename, and publish again.</p>`);
+    });
     if (mapEl) {
       const out = document.getElementById("out"), tools = document.getElementById("tools");
       const update = () => out.value = [...mapEl.querySelectorAll(".pin")]
