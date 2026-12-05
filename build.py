@@ -2,6 +2,7 @@
 Run:  python build.py        (one-time setup: pip install pillow; ffmpeg is optional, see below)
 """
 import json, re, shutil, subprocess
+from datetime import datetime
 from pathlib import Path
 from PIL import Image, ImageOps
 
@@ -47,6 +48,41 @@ def embed_url(url):
     return "https://player.vimeo.com/video/" + m.group(1) if m else ""
 
 
+def parse_location(text):
+    """'44.8083° N, 20.4244° E' or '44.8083, 20.4244' -> (lat, lng); (None, None) if it can't be read."""
+    nums = re.findall(r"-?\d+(?:\.\d+)?", text)
+    if len(nums) != 2:
+        return None, None
+    lat, lng = float(nums[0]), float(nums[1])
+    letters = re.findall(r"[NSEW]", text.upper())
+    if "S" in letters:
+        lat = -abs(lat)
+    if "W" in letters:
+        lng = -abs(lng)
+    return lat, lng
+
+
+def taken_at(path):
+    """When a photo was taken (EXIF), else the file's modified time. Sorts as text, newest = largest."""
+    try:
+        with Image.open(path) as im:
+            taken = im.getexif().get_ifd(0x8769).get(36867) or im.getexif().get(306)  # DateTimeOriginal / DateTime
+        if taken:
+            return str(taken)
+    except Exception:
+        pass
+    return datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y:%m:%d %H:%M:%S")
+
+
+def find_map(photos, wanted):
+    """The map image: the file named by `map:` (extension optional), or else a file called map or maps (.jpg/.png/.webp)."""
+    wanted = wanted.strip().strip("\"'[]!").lower()
+    for p in photos:
+        if not p["video"] and wanted in (p["full"].lower(), Path(p["full"]).stem.lower()):
+            return p
+    return next((p for p in photos if not p["video"] and re.fullmatch(r"maps?", Path(p["full"]).stem.lower())), None)
+
+
 def read_note(path):
     """Returns (frontmatter dict, description text). Handles `type: a, b` and Obsidian's list format."""
     text = path.read_text(encoding="utf-8")
@@ -69,11 +105,14 @@ def read_note(path):
 projects = []
 for note in sorted(NOTES_DIR.glob("*.md")):
     meta, body = read_note(note)
-    if meta.get("publish", "true").lower() == "false":
-        continue
+    if meta.get("publish", "true").lower() == "false" or meta.get("draft", "false").lower() == "true":
+        continue  # hidden: `publish: false` or `draft: true`
     slug = slugify(note.stem)
     src = PHOTOS_DIR / meta.get("folder", note.stem)
-    files = sorted(p for p in src.iterdir() if p.suffix.lower() in PHOTO_EXTS | VIDEO_EXTS) if src.is_dir() else []
+    all_files = sorted(p for p in src.iterdir() if p.suffix.lower() in PHOTO_EXTS | VIDEO_EXTS) if src.is_dir() else []
+    video_stems = {f.stem for f in all_files if f.suffix.lower() in VIDEO_EXTS}
+    # a photo named like a video (clip.jpg next to clip.mp4) is that video's thumbnail, not a separate photo
+    files = [f for f in all_files if f.suffix.lower() in VIDEO_EXTS or f.stem not in video_stems]
     if not src.is_dir():
         print(f"  ! folder not found for '{note.stem}': {src}")
     elif not files:
@@ -84,9 +123,12 @@ for note in sorted(NOTES_DIR.glob("*.md")):
         jpg = f.stem + ".jpg"
         out = SITE_DIR / "photos" / slug
         is_video = f.suffix.lower() in VIDEO_EXTS
-        if is_video:
-            grab_frame(f, out / "web" / jpg)           # poster frame (needs ffmpeg)
-        source = out / "web" / jpg if is_video else f
+        source = f
+        if is_video:  # thumbnail: a same-named photo if there is one, otherwise a frame grabbed with ffmpeg
+            sibling = next((q for q in all_files if q.stem == f.stem and q.suffix.lower() in PHOTO_EXTS), None)
+            if not sibling:
+                grab_frame(f, out / "web" / jpg)
+            source = sibling or out / "web" / jpg
         if source.exists():
             resize(source, out / "web" / jpg, 2000)    # shown on the project page
             resize(source, out / "thumb" / jpg, 600)   # shown on the homepage
@@ -116,7 +158,13 @@ for note in sorted(NOTES_DIR.glob("*.md")):
     if "video" in types and not thumb:  # video projects: a photo named thumbnail.jpg (etc.) is picked up automatically
         thumb = next((p["full"] for p in photos if Path(p["full"]).stem.lower() == "thumbnail"), "")
     cover = next((p for p in photos if p["full"] == thumb and p["img"]), None) or next((p for p in photos if p["img"]), None)
-    map_item = next((p for p in photos if p["full"] == meta.get("map", "")), None)
+    map_item = find_map(photos, meta.get("map", ""))
+    if meta.get("map") and not map_item:
+        print(f"  ! map '{meta['map']}' not found in {src}")
+    elif map_item:
+        print(f"  map image: {map_item['full']}")
+    elif "mapping" in types:
+        print(f"  ! '{note.stem}' is type mapping but no map image was found (set `map:` or name the file map.jpg or maps.jpg)")
     if map_item:  # picture-map project: the map image is shown as the map, and is the homepage cover by default
         photos.remove(map_item)
         if not thumb:
@@ -126,10 +174,7 @@ for note in sorted(NOTES_DIR.glob("*.md")):
     else:
         photos.sort(key=lambda p: p["full"] != thumb)  # otherwise the thumbnail photo goes first; the rest keep order
 
-    try:  # location: "36.27, -121.81" (latitude, longitude)
-        lat, lng = [float(x) for x in meta.get("location", "").split(",")]
-    except ValueError:
-        lat = lng = None
+    lat, lng = parse_location(meta.get("location", ""))  # e.g. "36.27, -121.81" or "44.8083° N, 20.4244° E"
 
     projects.append({
         "slug": slug,
@@ -147,5 +192,20 @@ for note in sorted(NOTES_DIR.glob("*.md")):
     print(f"  {note.stem}: {len(photos)} files")
 
 projects.sort(key=lambda p: p["date"], reverse=True)  # newest first
-(SITE_DIR / "projects.js").write_text("const PROJECTS = " + json.dumps(projects, indent=1) + ";\n", encoding="utf-8")
+
+# Gallery: loose photos from the "Gallery" folder next to this script, newest first
+gallery_src = SITE_DIR / "Gallery"
+gallery = []
+for f in sorted(p for p in gallery_src.iterdir() if p.suffix.lower() in PHOTO_EXTS) if gallery_src.is_dir() else []:
+    jpg = f.stem + ".jpg"
+    out = SITE_DIR / "photos" / "_gallery"
+    resize(f, out / "web" / jpg, 2400)   # shown fullscreen
+    resize(f, out / "thumb" / jpg, 600)  # shown in the grid
+    with Image.open(f) as im:
+        w, h = ImageOps.exif_transpose(im).size
+    gallery.append((taken_at(f), {"img": jpg, "w": w, "h": h}))
+gallery = [g for _, g in sorted(gallery, key=lambda t: t[0], reverse=True)]
+print(f"  Gallery: {len(gallery)} photos" if gallery_src.is_dir() else f"  Gallery: no folder named 'Gallery' found in {SITE_DIR}")
+(SITE_DIR / "projects.js").write_text(
+    "const PROJECTS = " + json.dumps(projects, indent=1) + ";\nconst GALLERY = " + json.dumps(gallery) + ";\n", encoding="utf-8")
 print(f"Done - {len(projects)} projects.")

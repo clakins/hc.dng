@@ -8,8 +8,8 @@ const PROJECTS = [
   ],
   "cover": "thumbnail.jpg",
   "map": "",
-  "lat": null,
-  "lng": null,
+  "lat": -6.812526,
+  "lng": 110.850283,
   "description": "A quick recreation of a video I saw on Instagram with this fun song from a Bollywood (??) movie. Edited in Capcut with my own phone videos.",
   "embeds": [],
   "photos": [
@@ -29,8 +29,8 @@ const PROJECTS = [
   ],
   "cover": "thumbnail.jpg",
   "map": "",
-  "lat": null,
-  "lng": null,
+  "lat": 33.4728036,
+  "lng": -118.5517478,
   "description": "Some videos taken on Catalina Island during a Trans-Catalina Trail backpacking trip with my sister. The videos convey the feeling of a tired Saturday on Catalina Island, a feeling my sister and I jokingly refer to as 'Heat Exhaustion.' \n\nThis feeling of apathy and dizzy peace is something I found on the island and think of often now that I don't know when I'll be there again.",
   "embeds": [],
   "photos": [
@@ -68,8 +68,8 @@ const PROJECTS = [
   "types": [
    "mapping"
   ],
-  "cover": "DP2M0823-2.jpg",
-  "map": "",
+  "cover": "map.jpg",
+  "map": "map.png",
   "lat": 44.8083,
   "lng": 20.4244,
   "description": "Animations and photos from Yugoslavian housing projects in New Belgrade. Edited using Photoshop, After Effects, and Affinity.\u00a0\n\nI visited Serbia this summer and I still think about the Bloks 6 months later. There's something asynchronous about a utopian planned community done in a brutalist style. In a rainy, cold, concrete place, I somehow felt comforted. Everyone I met in the Bloks looked happy.\u00a0\n\nNo AI was used in the creation of this project.",
@@ -88,11 +88,6 @@ const PROJECTS = [
    {
     "img": "DP2M0834-2.jpg",
     "full": "DP2M0834-2.jpg",
-    "video": false
-   },
-   {
-    "img": "map.jpg",
-    "full": "map.png",
     "video": false
    },
    {
@@ -116,8 +111,8 @@ const PROJECTS = [
   ],
   "cover": "DP2M0522.jpg",
   "map": "",
-  "lat": null,
-  "lng": null,
+  "lat": 44.8194,
+  "lng": 20.4581,
   "description": "A collection of photographs from the Balkans.\n\nInspired by Rebecca West's book *Black Lamb, Grey Falcon* which I was reading during this trip. Over two months, I saw Hungary, Croatia, Montenegro, Albania, Serbia, Greece, Macedonia, Bulgaria, and Turkey. It is my hope that these photos show the vast variety of life and culture across the Balkans that captured the interest of Rebecca West and myself, in turn.",
   "embeds": [],
   "photos": [
@@ -212,8 +207,8 @@ const PROJECTS = [
   ],
   "cover": "yosemite1.jpg",
   "map": "",
-  "lat": null,
-  "lng": null,
+  "lat": 37.4257,
+  "lng": -119.4037,
   "description": "A sunset progression of the Yosemite Valley taken during my Spring Break camping trip.\n\nPhotos taken on the same day between 4 and 7pm. Shot on Sigma DP2S.",
   "embeds": [],
   "photos": [
@@ -243,8 +238,8 @@ const PROJECTS = [
   ],
   "cover": "bigsur1.jpg",
   "map": "",
-  "lat": null,
-  "lng": null,
+  "lat": 36.23861,
+  "lng": -121.8175,
   "description": "A collection of photographs from a road trip through Big Sur, overlaid with quotes from the epic poem _Sea_ by Jack Kerouac. One of my favorite projects so far and something that holds a deep nostalgia for me. \n\nI will always remember this as my first real road trip and my last real spring break.",
   "embeds": [],
   "photos": [
@@ -294,8 +289,8 @@ const PROJECTS = [
   ],
   "cover": "hc1.jpg",
   "map": "",
-  "lat": null,
-  "lng": null,
+  "lat": 32.26035,
+  "lng": -110.9851,
   "description": "A collection of photographs of surviving motels and signage along the Historic Miracle Mile in Tucson, Arizona. Documented following the demolition of three historic motels by Pima County Community College in the Summer of 2025. \n\n35mm film developed and scanned at the University of Arizona. Originally a project for ART 246 Darkroom Photography.",
   "embeds": [],
   "photos": [
@@ -327,3 +322,4 @@ const PROJECTS = [
   ]
  }
 ];
+const GALLERY = [{"img": "PLVD7163.jpg", "w": 2000, "h": 3000}, {"img": "PLVD7151.jpg", "w": 3000, "h": 2000}, {"img": "PLVD7116.jpg", "w": 3000, "h": 2000}, {"img": "PLVD6988.jpg", "w": 3000, "h": 2000}, {"img": "DP2M0516-2.jpg", "w": 3000, "h": 2000}, {"img": "DP2M0523-2.jpg", "w": 3000, "h": 2000}];
