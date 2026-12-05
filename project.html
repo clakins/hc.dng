@@ -12,7 +12,7 @@
   <main class="photos" id="photos"></main>
   <div id="zoom"><img alt=""></div>
   <div id="tools">
-    <p>Drag each thumbnail onto the map. Then copy this into <b>pins.txt</b> in the project's photo folder and publish.</p>
+    <p>Edit mode: drag the thumbnails, then copy this into <b>pins.txt</b> in the project's photo folder and publish. Press E to exit.</p>
     <textarea id="out" readonly></textarea>
     <button id="copy">Copy</button>
   </div>
@@ -21,7 +21,6 @@
   <script>
     const params = new URLSearchParams(location.search);
     const p = PROJECTS.find(x => x.slug === params.get("p"));
-    const place = params.has("place") && p && p.map;  // add &place to the address to position pins
     if (p) {
       const base = `photos/${p.slug}`;
       document.title = p.title;
@@ -31,11 +30,11 @@
          <p>${p.description}</p>`;
 
       const embeds = p.embeds.map(u => `<iframe src="${u}" allowfullscreen></iframe>`);
-      const isPin = ph => p.map && !ph.video && (place || ph.pin);  // pinned photos live on the map
+      const isPin = ph => p.map && !ph.video;  // map projects: every photo is a thumbnail on the map
       const pin = (ph, i) => {
-        const [x, y] = ph.pin || [4 + (i % 14) * 6, 4 + Math.floor(i / 14) * 8];  // unplaced pins start in a row at the top
+        const [x, y] = ph.pin || [4 + (i % 14) * 6, 4 + Math.floor(i / 14) * 8];  // unplaced ones start in a row at the top
         return `<img class="pin" draggable="false" style="left:${x}%;top:${y}%" src="${base}/thumb/${ph.img}"
-                data-name="${ph.full}" ${place ? "" : `data-full="${base}/full/${ph.full}"`} alt="">`;
+                data-name="${ph.full}" data-full="${base}/full/${ph.full}" alt="">`;
       };
       const map = p.map ? `<div class="map" id="map"><img src="${base}/full/${p.map}" alt="">${p.photos.filter(isPin).map(pin).join("")}</div>` : "";
       const media = p.photos.filter(ph => !isPin(ph)).map(ph => ph.video
@@ -46,23 +45,32 @@
 
     // click a photo to load the full-res original; click again to close
     const zoom = document.getElementById("zoom");
+    const editing = () => document.body.classList.contains("place");
     document.getElementById("photos").addEventListener("click", e => {
-      if (!e.target.dataset.full) return;
+      if (!e.target.dataset.full || editing()) return;
       zoom.querySelector("img").src = e.target.dataset.full;
       zoom.style.display = "block";
     });
     zoom.addEventListener("click", () => zoom.style.display = "none");
     addEventListener("keydown", e => { if (e.key === "Escape") zoom.style.display = "none"; });
 
-    // placement mode: drag the pins, copy the positions
-    if (place) {
-      document.body.classList.add("place");
-      const mapEl = document.getElementById("map"), out = document.getElementById("out");
+    // map pages: press E (or add ?edit to the address) to drag thumbnails around, then copy the positions
+    const mapEl = document.getElementById("map");
+    if (mapEl) {
+      const out = document.getElementById("out"), tools = document.getElementById("tools");
       const update = () => out.value = [...mapEl.querySelectorAll(".pin")]
         .map(i => `${i.dataset.name}: ${parseFloat(i.style.left)}, ${parseFloat(i.style.top)}`).join("\n");
+      const toggle = on => {
+        document.body.classList.toggle("place", on);
+        tools.style.display = on ? "block" : "none";
+        if (on) update();
+      };
+      addEventListener("keydown", e => { if (e.key.toLowerCase() === "e" && !e.ctrlKey && !e.metaKey) toggle(!editing()); });
+      if (params.has("edit") || params.has("place")) toggle(true);
+
       let drag = null;
       mapEl.addEventListener("pointerdown", e => {
-        if (!e.target.classList.contains("pin")) return;
+        if (!editing() || !e.target.classList.contains("pin")) return;
         drag = e.target;
         drag.setPointerCapture(e.pointerId);
         e.preventDefault();
@@ -76,8 +84,6 @@
       });
       mapEl.addEventListener("pointerup", () => drag = null);
       document.getElementById("copy").onclick = () => navigator.clipboard.writeText(out.value);
-      document.getElementById("tools").style.display = "block";
-      update();
     }
   </script>
 </body>
