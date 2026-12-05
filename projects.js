@@ -96,11 +96,6 @@ const PROJECTS = [
     "video": false
    },
    {
-    "img": "New-Belgrade-01.jpg",
-    "full": "New-Belgrade-01.jpg",
-    "video": false
-   },
-   {
     "img": "",
     "full": "nightfall2.mp4",
     "video": true
