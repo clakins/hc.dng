@@ -75,12 +75,12 @@ def taken_at(path):
 
 
 def find_map(photos, wanted):
-    """The map image: the file named by `map:` (extension optional), or else a file called map.jpg/png."""
+    """The map image: the file named by `map:` (extension optional), or else a file called map or maps (.jpg/.png/.webp)."""
     wanted = wanted.strip().strip("\"'[]!").lower()
     for p in photos:
         if not p["video"] and wanted in (p["full"].lower(), Path(p["full"]).stem.lower()):
             return p
-    return next((p for p in photos if not p["video"] and Path(p["full"]).stem.lower() == "map"), None)
+    return next((p for p in photos if not p["video"] and re.fullmatch(r"maps?", Path(p["full"]).stem.lower())), None)
 
 
 def read_note(path):
@@ -164,7 +164,7 @@ for note in sorted(NOTES_DIR.glob("*.md")):
     elif map_item:
         print(f"  map image: {map_item['full']}")
     elif "mapping" in types:
-        print(f"  ! '{note.stem}' is type mapping but no map image was found (set `map:` or name the file map.jpg)")
+        print(f"  ! '{note.stem}' is type mapping but no map image was found (set `map:` or name the file map.jpg or maps.jpg)")
     if map_item:  # picture-map project: the map image is shown as the map, and is the homepage cover by default
         photos.remove(map_item)
         if not thumb:
@@ -205,8 +205,7 @@ for f in sorted(p for p in gallery_src.iterdir() if p.suffix.lower() in PHOTO_EX
         w, h = ImageOps.exif_transpose(im).size
     gallery.append((taken_at(f), {"img": jpg, "w": w, "h": h}))
 gallery = [g for _, g in sorted(gallery, key=lambda t: t[0], reverse=True)]
-if gallery_src.is_dir():
-    print(f"  Gallery: {len(gallery)} photos")
+print(f"  Gallery: {len(gallery)} photos" if gallery_src.is_dir() else f"  Gallery: no folder named 'Gallery' found in {SITE_DIR}")
 (SITE_DIR / "projects.js").write_text(
     "const PROJECTS = " + json.dumps(projects, indent=1) + ";\nconst GALLERY = " + json.dumps(gallery) + ";\n", encoding="utf-8")
 print(f"Done - {len(projects)} projects.")
