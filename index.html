@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Henry - Photography &amp; Projects</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="favicon.png">
 </head>
 <body class="home">
   <header>
@@ -30,8 +29,10 @@
 
     function show() {
       const type = location.hash.slice(1);
+      const hasGallery = typeof GALLERY !== "undefined" && GALLERY.length;
       nav.innerHTML = ["all", ...types].map(t =>
-        `<a href="#${t === "all" ? "" : t}" class="${(type || "all") === t ? "on" : ""}">${t}</a>`).join("");
+        `<a href="#${t === "all" ? "" : t}" class="${(type || "all") === t ? "on" : ""}">${t}</a>`).join("")
+        + (hasGallery ? `<span class="sep">|</span><a href="gallery.html">gallery</a>` : "");
       grid.innerHTML = PROJECTS.filter(p => !type || p.types.includes(type)).map(p => `
         <a href="project.html?p=${p.slug}">
           ${p.cover ? `<img loading="lazy" src="photos/${p.slug}/thumb/${p.cover}" alt="">` : `<img alt="">`}

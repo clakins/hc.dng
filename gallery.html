@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gallery</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="top">
+      <h1>gallery</h1>
+      <nav><a href="index.html">&larr; back</a></nav>
+    </div>
+  </header>
+  <main class="gallery" id="gallery"></main>
+
+  <div id="viewer">
+    <img alt="">
+    <button id="prev">&lsaquo;</button>
+    <button id="next">&rsaquo;</button>
+    <button id="close">&times;</button>
+    <span id="count"></span>
+  </div>
+
+  <script src="projects.js"></script>
+  <script>
+    const list = typeof GALLERY === "undefined" ? [] : GALLERY;  // newest first
+    const grid = document.getElementById("gallery");
+    grid.innerHTML = list.map((g, i) =>
+      `<a data-i="${i}" style="flex-grow:${g.w * 100 / g.h};flex-basis:${g.w * 220 / g.h}px">
+         <i style="padding-bottom:${g.h / g.w * 100}%"></i>
+         <img loading="lazy" src="photos/_gallery/thumb/${g.img}" alt="">
+       </a>`).join("");
+
+    const viewer = document.getElementById("viewer"), vimg = viewer.querySelector("img");
+    let cur = -1;
+    const src = i => `photos/_gallery/web/${list[(i + list.length) % list.length].img}`;
+    function show(i) {
+      cur = (i + list.length) % list.length;  // wraps around at both ends
+      vimg.src = src(cur);
+      document.getElementById("count").textContent = `${cur + 1} / ${list.length}`;
+      viewer.style.display = "block";
+      document.body.style.overflow = "hidden";
+      new Image().src = src(cur + 1);  // preload the neighbours
+      new Image().src = src(cur - 1);
+    }
+    function close() {
+      viewer.style.display = "none";
+      document.body.style.overflow = "";
+      cur = -1;
+    }
+
+    grid.addEventListener("click", e => { const a = e.target.closest("a"); if (a) show(+a.dataset.i); });
+    document.getElementById("prev").onclick = () => show(cur - 1);
+    document.getElementById("next").onclick = () => show(cur + 1);
+    document.getElementById("close").onclick = close;
+    vimg.onclick = close;
+    addEventListener("keydown", e => {
+      if (cur < 0) return;
+      if (e.key === "ArrowRight") show(cur + 1);
+      if (e.key === "ArrowLeft") show(cur - 1);
+      if (e.key === "Escape") close();
+    });
+    let startX = 0;  // swipe on touch screens
+    viewer.addEventListener("touchstart", e => startX = e.touches[0].clientX);
+    viewer.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+    });
+  </script>
+</body>
+</html>

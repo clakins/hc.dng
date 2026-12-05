@@ -10,6 +10,7 @@ header .top { display: flex; justify-content: space-between; align-items: baseli
 header h1 { font-size: 48px; font-weight: normal; line-height: 1.1; }
 nav a { margin-left: 16px; color: #888; cursor: pointer; }
 nav a.on { color: #111; }
+nav .sep { margin-left: 16px; color: #888; }
 .bio { max-width: 640px; margin-top: 16px; text-align: left; }
 .bio a { text-decoration: underline; }
 .grid { margin-top: auto; padding-top: 48px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 24px 16px; }
@@ -47,3 +48,21 @@ nav a.on { color: #111; }
   .back { display: block; margin-bottom: 16px; }
   .photos { padding: 24px 0; }
 }
+
+/* gallery page: photos in rows, uncropped, newest first */
+.gallery { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+.gallery::after { content: ""; flex-grow: 1000000; }  /* keeps the last row from stretching */
+.gallery a { position: relative; display: block; cursor: zoom-in; }
+.gallery i { display: block; }
+.gallery img { position: absolute; top: 0; left: 0; height: 100%; background: #eee; }
+
+/* fullscreen viewer */
+#viewer { display: none; position: fixed; inset: 0; background: #fff; z-index: 5; }
+#viewer img { width: 100%; height: 100%; padding: 24px; object-fit: contain; cursor: zoom-out; }
+#viewer button { position: absolute; border: 0; background: none; font: inherit; font-size: 44px; color: #888; cursor: pointer; }
+#viewer button:hover { color: #111; }
+#prev, #next { top: 0; bottom: 0; width: 20%; }
+#prev { left: 0; text-align: left; padding-left: 24px; }
+#next { right: 0; text-align: right; padding-right: 24px; }
+#close { top: 12px; right: 24px; z-index: 1; font-size: 36px; }
+#count { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: #888; font-size: 15px; }

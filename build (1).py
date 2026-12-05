@@ -2,6 +2,7 @@
 Run:  python build.py        (one-time setup: pip install pillow; ffmpeg is optional, see below)
 """
 import json, re, shutil, subprocess
+from datetime import datetime
 from pathlib import Path
 from PIL import Image, ImageOps
 
@@ -59,6 +60,18 @@ def parse_location(text):
     if "W" in letters:
         lng = -abs(lng)
     return lat, lng
+
+
+def taken_at(path):
+    """When a photo was taken (EXIF), else the file's modified time. Sorts as text, newest = largest."""
+    try:
+        with Image.open(path) as im:
+            taken = im.getexif().get_ifd(0x8769).get(36867) or im.getexif().get(306)  # DateTimeOriginal / DateTime
+        if taken:
+            return str(taken)
+    except Exception:
+        pass
+    return datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y:%m:%d %H:%M:%S")
 
 
 def find_map(photos, wanted):
@@ -179,5 +192,21 @@ for note in sorted(NOTES_DIR.glob("*.md")):
     print(f"  {note.stem}: {len(photos)} files")
 
 projects.sort(key=lambda p: p["date"], reverse=True)  # newest first
-(SITE_DIR / "projects.js").write_text("const PROJECTS = " + json.dumps(projects, indent=1) + ";\n", encoding="utf-8")
+
+# Gallery: loose photos from the "Gallery" folder next to this script, newest first
+gallery_src = SITE_DIR / "Gallery"
+gallery = []
+for f in sorted(p for p in gallery_src.iterdir() if p.suffix.lower() in PHOTO_EXTS) if gallery_src.is_dir() else []:
+    jpg = f.stem + ".jpg"
+    out = SITE_DIR / "photos" / "_gallery"
+    resize(f, out / "web" / jpg, 2400)   # shown fullscreen
+    resize(f, out / "thumb" / jpg, 600)  # shown in the grid
+    with Image.open(f) as im:
+        w, h = ImageOps.exif_transpose(im).size
+    gallery.append((taken_at(f), {"img": jpg, "w": w, "h": h}))
+gallery = [g for _, g in sorted(gallery, key=lambda t: t[0], reverse=True)]
+if gallery_src.is_dir():
+    print(f"  Gallery: {len(gallery)} photos")
+(SITE_DIR / "projects.js").write_text(
+    "const PROJECTS = " + json.dumps(projects, indent=1) + ";\nconst GALLERY = " + json.dumps(gallery) + ";\n", encoding="utf-8")
 print(f"Done - {len(projects)} projects.")
