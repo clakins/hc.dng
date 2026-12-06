@@ -68,8 +68,8 @@ const PROJECTS = [
   "types": [
    "mapping"
   ],
-  "cover": "map.jpg",
-  "map": "map.png",
+  "cover": "Map.jpg",
+  "map": "Map.png",
   "lat": 44.8083,
   "lng": 20.4244,
   "description": "Animations and photos from Yugoslavian housing projects in New Belgrade. Edited using Photoshop, After Effects, and Affinity.\u00a0\n\nI visited Serbia this summer and I still think about the Bloks 6 months later. There's something asynchronous about a utopian planned community done in a brutalist style. In a rainy, cold, concrete place, I somehow felt comforted. Everyone I met in the Bloks looked happy.\u00a0\n\nNo AI was used in the creation of this project.",
