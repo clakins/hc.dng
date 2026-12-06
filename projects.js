@@ -1,26 +1,5 @@
 const PROJECTS = [
  {
-  "slug": "indonesia",
-  "title": "Indonesia",
-  "date": "2026-10-20",
-  "types": [
-   "video"
-  ],
-  "cover": "thumbnail.jpg",
-  "map": "",
-  "lat": -6.812526,
-  "lng": 110.850283,
-  "description": "A quick recreation of a video I saw on Instagram with this fun song from a Bollywood (??) movie. Edited in Capcut with my own phone videos.",
-  "embeds": [],
-  "photos": [
-   {
-    "img": "Indonesia.jpg",
-    "full": "Indonesia.mp4",
-    "video": true
-   }
-  ]
- },
- {
   "slug": "heat-exhaustion",
   "title": "Heat Exhaustion",
   "date": "2026-08-13",
