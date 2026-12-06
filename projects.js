@@ -321,4 +321,4 @@ const PROJECTS = [
   ]
  }
 ];
-const GALLERY = [{"img": "PLVD7163.jpg", "w": 2000, "h": 3000}, {"img": "PLVD7151.jpg", "w": 3000, "h": 2000}, {"img": "PLVD7116.jpg", "w": 3000, "h": 2000}, {"img": "DP2M0516-2.jpg", "w": 3000, "h": 2000}, {"img": "DP2M0523-2.jpg", "w": 3000, "h": 2000}];
+const GALLERY = [{"img": "PLVD7392.jpg", "w": 3000, "h": 2000}, {"img": "PLVD7299.jpg", "w": 3000, "h": 2000}, {"img": "PLVD7285.jpg", "w": 3000, "h": 2000}, {"img": "PLVD7278.jpg", "w": 3000, "h": 2000}, {"img": "PLVD7244.jpg", "w": 3000, "h": 2000}, {"img": "PLVD7163.jpg", "w": 2000, "h": 3000}, {"img": "PLVD7151.jpg", "w": 3000, "h": 2000}, {"img": "PLVD7116.jpg", "w": 3000, "h": 2000}, {"img": "DP2M0516-2.jpg", "w": 3000, "h": 2000}, {"img": "DP2M0523-2.jpg", "w": 3000, "h": 2000}];
