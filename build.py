@@ -12,6 +12,7 @@ SITE_DIR = Path(__file__).parent  # the folder this script is in
 NOTES_DIR  = Path(r"C:\Users\photo\Documents\Henry's Sync Vault\Portfolio")  # one .md note per project
 PHOTOS_DIR = SITE_DIR  # one folder per project (named like its note), next to this script
 # ------------------------------
+FFMPEG = r"C:\Users\photo\Documents\App Files\FFmpeg\bin\ffmpeg.exe"  # makes video thumbnails; if missing, ffmpeg on your PATH is tried
 PHOTO_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 VIDEO_EXTS = {".mp4", ".webm", ".m4v"}  # .mov often won't play outside Safari - export as .mp4
 
@@ -31,12 +32,18 @@ def resize(src, dst, size):
 
 
 def grab_frame(video, dst):
-    """Saves a still from a video as the poster/thumbnail. Needs ffmpeg installed; skipped without it."""
-    if dst.exists() or not shutil.which("ffmpeg"):
+    """Saves a still from a video as its poster/thumbnail, using ffmpeg."""
+    if dst.exists():
+        return
+    exe = FFMPEG if Path(FFMPEG).exists() else shutil.which("ffmpeg")
+    if not exe:
+        print(f"  ! ffmpeg not found, so no thumbnail for {video.name} (check the FFMPEG path at the top of build.py)")
         return
     dst.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1", "-i", str(video),
+    subprocess.run([exe, "-y", "-loglevel", "error", "-ss", "1", "-i", str(video),
                     "-frames:v", "1", "-vf", "scale='min(2000,iw)':-2", str(dst)])
+    if not dst.exists():
+        print(f"  ! ffmpeg couldn't make a thumbnail for {video.name}")
 
 
 def embed_url(url):
@@ -198,7 +205,7 @@ gallery_src = SITE_DIR / "Gallery"
 gallery = []
 for f in sorted(p for p in gallery_src.iterdir() if p.suffix.lower() in PHOTO_EXTS) if gallery_src.is_dir() else []:
     jpg = f.stem + ".jpg"
-    out = SITE_DIR / "photos" / "_gallery"
+    out = SITE_DIR / "photos" / "gallery-photos"  # no leading underscore: GitHub Pages hides those folders
     resize(f, out / "web" / jpg, 2400)   # shown fullscreen
     resize(f, out / "thumb" / jpg, 600)  # shown in the grid
     with Image.open(f) as im:

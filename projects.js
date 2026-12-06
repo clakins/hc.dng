@@ -14,7 +14,7 @@ const PROJECTS = [
   "embeds": [],
   "photos": [
    {
-    "img": "",
+    "img": "Indonesia.jpg",
     "full": "Indonesia.mp4",
     "video": true
    }
@@ -35,27 +35,27 @@ const PROJECTS = [
   "embeds": [],
   "photos": [
    {
-    "img": "",
+    "img": "Heat Exhaustion (0).jpg",
     "full": "Heat Exhaustion (0).mp4",
     "video": true
    },
    {
-    "img": "",
+    "img": "Heat Exhaustion (1).jpg",
     "full": "Heat Exhaustion (1).mp4",
     "video": true
    },
    {
-    "img": "",
+    "img": "Heat Exhaustion (3).jpg",
     "full": "Heat Exhaustion (3).mp4",
     "video": true
    },
    {
-    "img": "",
+    "img": "Heat Exhaustion (4).jpg",
     "full": "Heat Exhaustion (4).mp4",
     "video": true
    },
    {
-    "img": "",
+    "img": "Heat Exhaustion (5).jpg",
     "full": "Heat Exhaustion (5).mp4",
     "video": true
    }
@@ -76,7 +76,7 @@ const PROJECTS = [
   "embeds": [],
   "photos": [
    {
-    "img": "",
+    "img": "Billboard.jpg",
     "full": "Billboard.mp4",
     "video": true
    },
@@ -91,12 +91,12 @@ const PROJECTS = [
     "video": false
    },
    {
-    "img": "",
+    "img": "nightfall2.jpg",
     "full": "nightfall2.mp4",
     "video": true
    },
    {
-    "img": "",
+    "img": "Vertical.jpg",
     "full": "Vertical.mp4",
     "video": true
    }
@@ -322,4 +322,4 @@ const PROJECTS = [
   ]
  }
 ];
-const GALLERY = [{"img": "PLVD7163.jpg", "w": 2000, "h": 3000}, {"img": "PLVD7151.jpg", "w": 3000, "h": 2000}, {"img": "PLVD7116.jpg", "w": 3000, "h": 2000}, {"img": "PLVD6988.jpg", "w": 3000, "h": 2000}, {"img": "DP2M0516-2.jpg", "w": 3000, "h": 2000}, {"img": "DP2M0523-2.jpg", "w": 3000, "h": 2000}];
+const GALLERY = [];

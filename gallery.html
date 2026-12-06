@@ -30,12 +30,12 @@
     grid.innerHTML = list.map((g, i) =>
       `<a data-i="${i}" style="flex-grow:${g.w * 100 / g.h};flex-basis:${g.w * 220 / g.h}px">
          <i style="padding-bottom:${g.h / g.w * 100}%"></i>
-         <img loading="lazy" src="photos/_gallery/thumb/${g.img}" alt="">
+         <img loading="lazy" src="photos/gallery-photos/thumb/${g.img}" alt="">
        </a>`).join("");
 
     const viewer = document.getElementById("viewer"), vimg = viewer.querySelector("img");
     let cur = -1;
-    const src = i => `photos/_gallery/web/${list[(i + list.length) % list.length].img}`;
+    const src = i => `photos/gallery-photos/web/${list[(i + list.length) % list.length].img}`;
     function show(i) {
       cur = (i + list.length) % list.length;  // wraps around at both ends
       vimg.src = src(cur);
