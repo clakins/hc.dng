@@ -6,6 +6,8 @@ from datetime import datetime
 from pathlib import Path
 from PIL import Image, ImageOps
 
+Image.MAX_IMAGE_PIXELS = None  # your own big photos and panoramas are fine
+
 SITE_DIR = Path(__file__).parent  # the folder this script is in
 
 # ---- YOUR TWO FOLDERS ----
@@ -204,13 +206,16 @@ projects.sort(key=lambda p: p["date"], reverse=True)  # newest first
 gallery_src = SITE_DIR / "Gallery"
 gallery = []
 for f in sorted(p for p in gallery_src.iterdir() if p.suffix.lower() in PHOTO_EXTS) if gallery_src.is_dir() else []:
-    jpg = f.stem + ".jpg"
-    out = SITE_DIR / "photos" / "gallery-photos"  # no leading underscore: GitHub Pages hides those folders
-    resize(f, out / "web" / jpg, 2400)   # shown fullscreen
-    resize(f, out / "thumb" / jpg, 600)  # shown in the grid
-    with Image.open(f) as im:
-        w, h = ImageOps.exif_transpose(im).size
-    gallery.append((taken_at(f), {"img": jpg, "w": w, "h": h}))
+    try:
+        jpg = f.stem + ".jpg"
+        out = SITE_DIR / "photos" / "gallery-photos"  # no leading underscore: GitHub Pages hides those folders
+        resize(f, out / "web" / jpg, 2400)   # shown fullscreen
+        resize(f, out / "thumb" / jpg, 600)  # shown in the grid
+        with Image.open(f) as im:
+            w, h = ImageOps.exif_transpose(im).size
+        gallery.append((taken_at(f), {"img": jpg, "w": w, "h": h}))
+    except Exception as e:  # one bad file shouldn't take the whole gallery down
+        print(f"  ! skipped gallery photo {f.name}: {e}")
 gallery = [g for _, g in sorted(gallery, key=lambda t: t[0], reverse=True)]
 print(f"  Gallery: {len(gallery)} photos" if gallery_src.is_dir() else f"  Gallery: no folder named 'Gallery' found in {SITE_DIR}")
 (SITE_DIR / "projects.js").write_text(
