@@ -57,27 +57,47 @@ const PROJECTS = [
    {
     "img": "Billboard.jpg",
     "full": "Billboard.mp4",
-    "video": true
+    "video": true,
+    "pin": [
+     60.92,
+     56.62
+    ]
    },
    {
     "img": "DP2M0823-2.jpg",
     "full": "DP2M0823-2.jpg",
-    "video": false
+    "video": false,
+    "pin": [
+     44.71,
+     50.59
+    ]
    },
    {
     "img": "DP2M0834-2.jpg",
     "full": "DP2M0834-2.jpg",
-    "video": false
+    "video": false,
+    "pin": [
+     57.57,
+     43.62
+    ]
    },
    {
     "img": "nightfall2.jpg",
     "full": "nightfall2.mp4",
-    "video": true
+    "video": true,
+    "pin": [
+     46.63,
+     36.33
+    ]
    },
    {
     "img": "Vertical.jpg",
     "full": "Vertical.mp4",
-    "video": true
+    "video": true,
+    "pin": [
+     50.89,
+     62.0
+    ]
    }
   ]
  },
